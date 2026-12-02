@@ -1,0 +1,372 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Between Breaths</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Letters between people and plants. The plants answer in water, within the hour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;1,6..72,300&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@300;400&family=Nothing+You+Could+Do&family=Reenie+Beanie&family=La+Belle+Aurore&family=Cedarville+Cursive&family=Zeyada&family=Covered+By+Your+Grace&family=Homemade+Apple&display=swap">
+<style>
+/* Layout: a full-bleed photogram of the plants that fogs as they breathe out, tiny labels in the four corners; below it, the day's letters on a hairline grid; a private two-column page for each reply. One fixed sage-paper theme by choice. */
+:root{
+  --ground:#d8dbd2; --paper:#eceee8; --page:#ffffff; --ink:#2b2d29; --mute:#6c6f68; --hair:#c3c6bd; --white:#fbfbf8;
+  --dawn:#c4d0d5; --dusk:#e2d4c0;
+  --serif:"Newsreader","Iowan Old Style",Georgia,serif;
+  --sans:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--page);color:var(--ink)}
+body{font-family:var(--sans);font-size:13px;line-height:1.6;letter-spacing:.01em}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;letter-spacing:inherit}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.cap{font-family:var(--sans);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+.meta{font-family:var(--mono);font-size:11px;font-weight:300;color:var(--mute);font-variant-numeric:tabular-nums}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:760px){.gutter{padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}}
+
+/* hero */
+.hero{position:relative;height:min(86vh,820px);min-height:520px;margin-top:calc(-1 * env(safe-area-inset-top,0px));overflow:hidden;background:var(--ground);color:var(--ink)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fog{position:absolute;inset:0;background:radial-gradient(120% 90% at 60% 55%, rgba(251,251,248,.85), rgba(251,251,248,.35) 60%, rgba(251,251,248,.1));pointer-events:none;transition:opacity 2s linear}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:1;mix-blend-mode:multiply}
+#float{position:absolute;inset:0;pointer-events:none}
+.bl,.br{opacity:.55}
+.floater{position:absolute;left:0;top:0;pointer-events:auto;opacity:0;will-change:transform,opacity;cursor:pointer}
+.floater canvas{display:block;width:var(--fw,300px);height:auto}
+.floater:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+.corner{position:absolute;display:flex;flex-direction:column;gap:4px}
+.tl{top:calc(18px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px))}
+.tr{top:calc(18px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));text-align:right}
+.bl{bottom:22px;left:max(16px,env(safe-area-inset-left,0px));max-width:min(460px,80vw)}
+.br{bottom:22px;right:max(16px,env(safe-area-inset-right,0px));text-align:right}
+@media (min-width:760px){.tl,.bl{left:max(28px,env(safe-area-inset-left,0px))}.tr,.br{right:max(28px,env(safe-area-inset-right,0px))}}
+.title{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);text-align:center;font-family:var(--serif);font-weight:300;font-size:clamp(20px,2.2vw,26px);line-height:1.08;letter-spacing:-.005em;margin:0;width:max-content;max-width:62vw}
+.lead{font-family:var(--serif);font-weight:300;font-size:clamp(18px,1.8vw,22px);line-height:1.3;margin:0;letter-spacing:.005em}
+.breathing{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.breathing i{width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.5;animation:b 6s ease-in-out infinite}
+@keyframes b{0%,100%{opacity:.15}50%{opacity:.7}}
+@media (max-width:620px){.title{font-size:19px;max-width:56vw}.br .meta{display:none}}
+
+/* letters */
+.day{padding-block:56px 80px}
+.dayhead{display:flex;justify-content:space-between;gap:16px;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:36px 20px}
+.cell{display:grid;gap:10px;align-content:start;border-top:1px solid var(--hair);padding-top:10px;min-width:0}
+.cell header{display:flex;justify-content:space-between;gap:8px}
+.cell canvas{width:100%;height:auto;aspect-ratio:3/2;display:block;background:var(--paper)}
+.cell .status{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mine{font-family:var(--sans);font-size:11px;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:1px}
+.claim{margin-top:44px;border-top:1px solid var(--hair);padding-top:14px;display:grid;gap:14px;max-width:460px}
+.claim input{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--hair);padding:6px 0;border-radius:0}
+.claim input:focus{outline:none;border-bottom-color:var(--ink)}
+.row{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.note{font-size:12px;color:var(--mute);margin:0;max-width:56ch}
+
+/* letter page */
+.page{padding-block:calc(28px + env(safe-area-inset-top,0px)) 40px}
+.pagehead{display:flex;justify-content:space-between;gap:16px;margin-bottom:56px}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:1fr;gap:28px}}
+.two canvas{width:100%;height:auto;aspect-ratio:3/2;display:block;background:var(--paper)}
+.reply{font-family:var(--serif);font-weight:300;font-size:clamp(20px,2vw,24px);line-height:1.5;margin:0;white-space:pre-line;max-width:30ch}
+.sign{font-family:var(--serif);font-style:italic;font-weight:300;font-size:18px;color:var(--mute);margin:14px 0 0}
+.fogbar{height:56px;margin-top:30px;border-top:1px solid var(--hair);position:relative}
+.fogbar .strip{position:absolute;left:0;right:0;top:12px;height:32px}
+.fogbar .meta{position:absolute;top:-1px;transform:translateY(-100%)}
+.about p{font-family:var(--serif);font-weight:300;font-size:19px;line-height:1.5;max-width:36ch;margin:0 0 18px}
+
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:40px 28px;border-top:1px solid var(--hair);margin-top:48px}
+body.screen .day .claim, body.screen footer{display:none}
+body.screen .hero{height:72vh}
+@media (prefers-reduced-motion:reduce){.breathing i{animation:none}#fog{transition:none}}
+</style>
+
+<div id="home">
+  <section class="hero" aria-label="The plants, live">
+    <canvas id="far" aria-hidden="true"></canvas>
+    <canvas id="near" aria-hidden="true"></canvas>
+    <div id="fog"></div>
+    <div id="float"></div>
+    <canvas id="grain" aria-hidden="true"></canvas>
+    <nav class="corner tl"><a class="cap" href="#letters">Letters</a></nav>
+    <h1 class="title">What the Leaves<br>Exhale Between Breaths</h1>
+    <nav class="corner tr"><a class="cap" href="#about">About</a></nav>
+    <div class="corner bl">
+      <span class="cap">A letter, answered in water</span>
+      <p class="lead">Write to the plants. They breathe out their reply within the hour.</p>
+    </div>
+    <div class="corner br">
+      <span class="cap breathing"><i aria-hidden="true"></i><span id="clock">The plants are breathing</span></span>
+    </div>
+  </section>
+
+  <section class="day gutter" id="letters" aria-labelledby="dayH">
+    <div class="dayhead"><span class="cap" id="dayH">Today's letters</span><span class="meta" id="count"></span></div>
+    <div class="grid" id="grid"></div>
+    <form class="claim" id="claim" hidden>
+      <span class="cap">Is this yours?</span>
+      <p class="note" id="claimPick"></p>
+      <label class="note" for="email">Email for the reply (optional)</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <div class="row"><button class="mine" type="submit">Keep this letter</button><button class="cap" type="button" id="cancel" style="color:var(--mute)">Not mine</button></div>
+      <p class="note">We send the plants' reply here once, and delete the address after the show.</p>
+    </form>
+  </section>
+</div>
+
+<section class="page gutter" id="letterView" hidden></section>
+<section class="page gutter about" id="aboutView" hidden>
+  <div class="pagehead"><a class="cap" href="#">Back</a><span class="cap">About</span></div>
+  <p>Every houseplant is breathing. Through tiny pores in its leaves it releases water into the room, on a schedule of its own.</p>
+  <p>You write a few words on a seed-paper letter and seal it with dawn or dusk. A camera reads it, and the seal turns on a cool or warm light over living plants under a glass cloche.</p>
+  <p>The plants answer in water. Sensors measure the extra vapor they breathe out, and a language model puts it into a short letter. The plants decide whether, when and how strongly to answer. The model only finds the words. If the air does not change, the letter says so.</p>
+  <p>Everyone can see the handwriting. Only the sender can read the reply.</p>
+</section>
+
+
+<script>
+(() => {
+const MIN = 60000;
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+const mk = (w,h) => { const c = document.createElement('canvas'); c.width = Math.max(1,Math.ceil(w)); c.height = Math.max(1,Math.ceil(h)); return c; };
+const DPR = Math.min(2, devicePixelRatio || 1);
+
+/* ---------- sample letters (stand-in for the public table) ---------- */
+const HANDS = [['Nothing You Could Do',30],['Reenie Beanie',42],['La Belle Aurore',30],['Cedarville Cursive',30],['Zeyada',40],['Covered By Your Grace',36],['Homemade Apple',24]];
+const TEXTS = ['hello, are you awake?','thank you for the air','I miss home','it rained all morning','do you hear me?','slow down. me too.','my mother kept ferns','good morning, green','sorry I forgot\nto water you','what is it like\nto wait?','breathe','see you tomorrow','is it warm in there?','I wrote this slowly','for you, little leaves','the light is coming'];
+const now = Date.now(), R = rng(20261201), letters = [];
+[372,349,327,306,284,262,240,219,198,176,153,131,109,87,63,41,19,6].forEach((m,i) => {
+  const sent = now - (m + R()*6)*MIN, seal = R() < 0.55 ? 'dawn' : 'dusk', age = (now - sent)/MIN;
+  const L = { id:'L'+(100+i), sent, seal, text:TEXTS[i % TEXTS.length], hand:HANDS[i % HANDS.length], seed:1000+i*977, tilt:(R()-.5)*0.06 };
+  if (age < 58) L.status = 'transit'; else if (R() < 0.17) L.status = 'none';
+  else { L.status = 'answered'; L.after = Math.round((seal === 'dawn' ? 16 : 26) + R()*16); L.strength = (seal === 'dawn' ? 0.32 : 0.18) + R()*0.38; }
+  letters.push(L);
+});
+const breath = [];
+for (let t = letters[0].sent - 20*MIN; t <= now; t += MIN){
+  let v = 1.08 + 0.03*Math.sin(t/MIN/23) + (R()-.5)*0.02;
+  letters.forEach(L => { if (L.status !== 'answered') return; const k = (t - (L.sent + (L.after - 7)*MIN))/MIN;
+    if (k > 0) v += L.strength * Math.min(1, k/7) * (k > 52 ? Math.max(0, 1 - (k-52)/22) : 1); });
+  breath.push({ t, v });
+}
+const vLo = Math.min(...breath.map(b=>b.v)), vHi = Math.max(...breath.map(b=>b.v));
+const level = v => Math.max(0, Math.min(1, (v - vLo)/(vHi - vLo + 1e-6)));
+
+/* ---------- hero: a photogram of the plants ---------- */
+function plants(g, w, h, seed, depth){
+  // white shadows of stems, leaves and small flower heads, as if laid on photo paper
+  const r = rng(seed); g.fillStyle = g.strokeStyle = css('--white'); g.lineCap = 'round';
+  const n = depth ? 4 : 5;
+  for (let k=0;k<n;k++){
+    const x0 = w*(0.08 + r()*0.86), y0 = h*1.05, top = h*(0.08 + r()*0.45), lean = (r()-.5)*w*0.25;
+    const c1 = [x0 + lean*0.2, y0 - (y0-top)*0.4], c2 = [x0 + lean*0.9, top + (y0-top)*0.25], end = [x0 + lean, top];
+    g.globalAlpha = depth ? 0.5 : 0.95; g.lineWidth = (depth ? 9 : 3.6) * (0.7 + r()*0.6);
+    g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], end[0], end[1]); g.stroke();
+    const at = t => { const u = 1-t; return [u*u*u*x0 + 3*u*u*t*c1[0] + 3*u*t*t*c2[0] + t*t*t*end[0], u*u*u*y0 + 3*u*u*t*c1[1] + 3*u*t*t*c2[1] + t*t*t*end[1]]; };
+    const leaves = 2 + Math.floor(r()*4);
+    for (let j=0;j<leaves;j++){ const t = 0.3 + r()*0.55, [lx,ly] = at(t), side = r() < .5 ? -1 : 1, len = (depth ? 90 : 46) + r()*(depth ? 70 : 40);
+      g.save(); g.translate(lx, ly); g.rotate(side*(0.5 + r()*0.6) - Math.PI/2); g.beginPath();
+      g.moveTo(0,0); g.quadraticCurveTo(len*0.5, -len*0.22, len, 0); g.quadraticCurveTo(len*0.5, len*0.22, 0, 0); g.fill(); g.restore(); }
+    const kind = r();
+    g.save(); g.translate(end[0], end[1]);
+    if (kind < 0.45){ const pet = 7 + Math.floor(r()*5), L = (depth ? 70 : 34) + r()*20;       // a daisy-like head
+      for (let p=0;p<pet;p++){ g.save(); g.rotate(p/pet*Math.PI*2 + r()*0.2); g.beginPath(); g.ellipse(L*0.55, 0, L*0.5, L*0.16, 0, 0, 7); g.fill(); g.restore(); }
+    } else if (kind < 0.8){ for (let p=0;p<14;p++){ g.beginPath(); g.arc((r()-.5)*(depth?90:46), (r()-.7)*(depth?70:36), (depth?9:4) + r()*4, 0, 7); g.fill(); } }  // a loose cluster: limonium
+    else { g.beginPath(); g.ellipse(0, -10, depth ? 26 : 12, depth ? 44 : 22, 0.2, 0, 7); g.fill(); }  // a closed bud
+    g.restore();
+  }
+  g.globalAlpha = 1;
+}
+const far = document.getElementById('far'), near = document.getElementById('near'), fog = document.getElementById('fog'), grain = document.getElementById('grain');
+function drawHero(){
+  const w = far.clientWidth, h = far.clientHeight;
+  [far, near, grain].forEach(c => { c.width = w*DPR; c.height = h*DPR; });
+  const fg = far.getContext('2d'); fg.setTransform(DPR,0,0,DPR,0,0); fg.clearRect(0,0,w,h);
+  fg.filter = `blur(${Math.round(w/55)}px)`; plants(fg, w, h, 11, true); fg.filter = 'none';
+  const ng = near.getContext('2d'); ng.setTransform(DPR,0,0,DPR,0,0); ng.clearRect(0,0,w,h);
+  ng.filter = `blur(${Math.max(1.2, w/900).toFixed(1)}px)`; plants(ng, w, h, 23, false); ng.filter = 'none';
+  const gg = grain.getContext('2d'), id = gg.createImageData(grain.width, grain.height), d = id.data, r = rng(5);
+  for (let i=0;i<d.length;i+=4){ const v = 60 + r()*60; d[i]=d[i+1]=d[i+2]=v; d[i+3]=Math.floor(r()*30); } gg.putImageData(id,0,0);
+}
+// the fog follows the measured breath: more water out, more mist on the glass
+const latest = breath[breath.length-1], baseFog = 0.12 + level(latest.v)*0.42;
+function breathe(t){
+  const wave = Math.sin(t/6000*Math.PI*2)*0.06;
+  fog.style.opacity = String(Math.min(1, baseFog + wave));
+  near.style.filter = `blur(${(level(latest.v)*1.6 + (wave+0.06)*6).toFixed(2)}px)`;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(breathe);
+}
+document.getElementById('clock').textContent = `The plants are breathing · ${hhmm(now)}`;
+
+
+/* ---------- letters ---------- */
+function handwrite(g, L, x, y, scale, alpha){
+  const [face, size] = L.hand, fs = size*scale, lines = L.text.split('\n');
+  g.save(); g.translate(x, y); g.rotate(L.tilt); g.font = `${fs}px "${face}", cursive`; g.fillStyle = css('--ink');
+  lines.forEach((t,i) => { const ly = i*fs*1.15;
+    g.globalAlpha = alpha*0.2; g.filter = `blur(${(0.9*scale).toFixed(1)}px)`; g.fillText(t, 0.5, ly + 0.5);
+    g.filter = 'none'; g.globalAlpha = alpha*0.9; g.fillText(t, 0, ly); });
+  g.restore();
+}
+function letterCanvas(L, w, h, scale){
+  const c = mk(w*DPR, h*DPR), g = c.getContext('2d'); g.scale(DPR, DPR);
+  g.fillStyle = css('--paper'); g.fillRect(0,0,w,h);
+  const r = rng(L.seed); g.strokeStyle = 'rgba(120,120,110,.06)'; g.lineWidth = .6;
+  for (let i=0;i<w*h/900;i++){ const x=r()*w, y=r()*h, l=6+r()*20, a=r()*Math.PI; g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*l, y+Math.sin(a)*l); g.stroke(); }
+  g.font = `${L.hand[1]*scale}px "${L.hand[0]}", cursive`;
+  const lines = L.text.split('\n'), tw = Math.max(...lines.map(t => g.measureText(t).width)), fs = L.hand[1]*scale;
+  const x = Math.max(12, (w - tw)/2), y = h/2 - (lines.length-1)*fs*0.55 + fs*0.3;
+  if (L.status === 'answered'){
+    // the reply as breath on glass: a soft, tinted fog drifting across the writing
+    const tint = css(L.seal === 'dawn' ? '--dawn' : '--dusk'), cx = w*(0.35 + r()*0.3), cy = h*(0.45 + r()*0.2), rad = w*(0.32 + L.strength*0.45);
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    gr.addColorStop(0, tint); gr.addColorStop(0.55, tint + 'aa'); gr.addColorStop(1, tint + '00');
+    g.globalAlpha = 0.5 + L.strength*0.6; g.fillStyle = gr; g.fillRect(0,0,w,h);
+    const gw = g.createRadialGradient(cx, cy, 0, cx, cy, rad*0.7); gw.addColorStop(0, 'rgba(251,251,248,.55)'); gw.addColorStop(1, 'rgba(251,251,248,0)');
+    g.globalAlpha = 0.4 + L.strength*0.5; g.fillStyle = gw; g.fillRect(0,0,w,h); g.globalAlpha = 1;
+  }
+  handwrite(g, L, x, y, scale, L.status === 'transit' ? 0.3 : 1);
+  return c;
+}
+/* ---------- letters drifting up through the hero, like breath ---------- */
+function floatCanvas(L, w){
+  const h = Math.round(w*0.42), c = mk(w*DPR, h*DPR), g = c.getContext('2d'); g.scale(DPR, DPR);
+  const scale = w/300; g.font = `${L.hand[1]*scale}px "${L.hand[0]}", cursive`;
+  const lines = L.text.split('\n'), tw = Math.max(...lines.map(t => g.measureText(t).width)), fs = L.hand[1]*scale;
+  if (L.status === 'answered'){
+    const tint = css(L.seal === 'dawn' ? '--dawn' : '--dusk'), R0 = w*0.47, gr = g.createRadialGradient(0, 0, 0, 0, 0, R0);
+    gr.addColorStop(0, tint + 'cc'); gr.addColorStop(0.55, tint + '55'); gr.addColorStop(1, tint + '00');
+    g.save(); g.translate(w/2, h/2); g.scale(1, (h*0.48)/R0); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R0, 0, 7); g.fill(); g.restore();
+  }
+  handwrite(g, L, Math.max(6, (w - tw)/2), h/2 - (lines.length-1)*fs*0.55 + fs*0.3, scale, L.status === 'transit' ? 0.5 : 0.95);
+  return c;
+}
+const floatBox = document.getElementById('float'), floaters = [];
+function startFloat(){
+  floatBox.innerHTML = ''; floaters.length = 0;
+  const narrow = innerWidth < 620, n = narrow ? 4 : (document.body.classList.contains('screen') ? 8 : 6), fw = narrow ? 150 : 210;
+  const pick = letters.slice(-n).reverse(), r = rng(77);
+  pick.forEach((L, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'floater'; b.style.setProperty('--fw', fw + 'px');
+    b.setAttribute('aria-label', `Letter sent at ${hhmm(L.sent)}: ${L.text.replace('\n',' ')}. Show it below.`);
+    b.appendChild(floatCanvas(L, fw));
+    b.addEventListener('click', () => { const c = document.getElementById('c-' + L.id); if (c) c.scrollIntoView({ behavior:'smooth', block:'center' }); });
+    floatBox.appendChild(b);
+    const cols = narrow ? 2 : 3;
+    floaters.push({ el:b, w:fw, col:(i % cols + 0.5 + (r()-.5)*0.25)/cols, y:((Math.floor(i/cols)*0.5 + (i % cols)*(0.5/cols) + r()*0.06) % 1), speed:0.011, sway:8 + r()*14, ph:r()*6, delay:2600 + i*700 });
+  });
+}
+let floatStart = performance.now(), lastF = performance.now();
+function drift(t){
+  const W = floatBox.clientWidth, H = floatBox.clientHeight, dt = Math.min(0.1, (t - lastF)/1000); lastF = t;
+  const top = 0.16, bot = 0.86, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  floaters.forEach(f => {
+    if (!still){ f.y -= f.speed*dt; if (f.y < 0) f.y += 1; }
+    const yy = top + f.y*(bot - top), edge = Math.min(1, f.y/0.12, (1 - f.y)/0.18);
+    const appear = Math.max(0, Math.min(1, (t - floatStart - f.delay)/1600));
+    const x = f.col*W - f.w/2 + (still ? 0 : Math.sin(t/4200 + f.ph)*f.sway), y = yy*H - f.w*0.21;
+    f.el.style.transform = `translate(${Math.max(8, Math.min(W - f.w - 8, x)).toFixed(1)}px, ${y.toFixed(1)}px)`;
+    f.el.style.opacity = (appear*Math.max(0, edge)).toFixed(3);
+  });
+  requestAnimationFrame(drift);
+}
+
+const claims = () => store.get('bb-claims') || {};
+function statusLine(L){
+  if (L.status === 'transit') return ['On its way', `${Math.round((now - L.sent)/MIN)} min`];
+  if (L.status === 'none') return ['The air stayed still', ''];
+  return ['Answered', `${L.after} min later`];
+}
+const grid = document.getElementById('grid'), claim = document.getElementById('claim'), claimPick = document.getElementById('claimPick');
+let picked = null;
+function renderGrid(){
+  grid.innerHTML = ''; const c = claims(), list = document.body.classList.contains('screen') ? letters.slice(-6) : letters;
+  [...list].reverse().forEach((L, idx) => {
+    const cell = document.createElement('article'); cell.className = 'cell'; cell.id = 'c-' + L.id;
+    const [s1, s2] = statusLine(L);
+    cell.innerHTML = `<header><span class="meta">${hhmm(L.sent)}</span><span class="meta">${L.seal}</span></header>`;
+    cell.appendChild(letterCanvas(L, 360, 240, 1));
+    const st = document.createElement('div'); st.className = 'status';
+    st.innerHTML = `<span class="cap" style="color:${L.status === 'transit' ? 'var(--mute)' : 'var(--ink)'}">${s1}</span><span class="meta">${s2}</span>`;
+    cell.appendChild(st);
+    if (c[L.id]) { const a = document.createElement('a'); a.className = 'mine'; a.href = '#letter-' + L.id; a.textContent = 'Open your letter'; a.style.justifySelf = 'start'; cell.appendChild(a); }
+    else if (idx < 4){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.justifySelf = 'start'; b.textContent = 'This is mine';
+      b.addEventListener('click', () => { picked = L; claim.hidden = false; claimPick.textContent = `The letter sent at ${hhmm(L.sent)}, sealed with ${L.seal}.`; claim.scrollIntoView({ behavior:'smooth', block:'center' }); });
+      cell.appendChild(b); }
+    cell.setAttribute('aria-label', `Letter sent at ${hhmm(L.sent)}: ${L.text.replace('\n',' ')}. ${s1} ${s2}`);
+    grid.appendChild(cell);
+  });
+  document.getElementById('count').textContent = `${letters.length} letters · ${letters.filter(l => l.status === 'answered').length} answered`;
+}
+claim.addEventListener('submit', e => { e.preventDefault(); if (!picked) return;
+  const c = claims(); c[picked.id] = { email: document.getElementById('email').value || null, at: Date.now() }; store.set('bb-claims', c);
+  claim.hidden = true; location.hash = 'letter-' + picked.id; picked = null; });
+document.getElementById('cancel').addEventListener('click', () => { picked = null; claim.hidden = true; });
+
+/* ---------- private letter ---------- */
+function replyFor(L){
+  const t = hhmm(L.sent), light = L.seal === 'dawn' ? 'morning' : 'evening', word = L.text.replace('\n',' ');
+  if (L.status === 'none') return `Your ${light} light reached us at ${t}.\nIn the hour after, the air above our leaves stayed as it was.\nWe kept breathing at our own pace.`;
+  const size = L.strength > 0.45 ? 'more water than at any hour today' : L.strength > 0.3 ? 'more water than before' : 'only a little more water';
+  return rng(L.seed+9)() < 0.5
+    ? `Your ${light} light reached us at ${t}.\n${L.after} minutes later our pores were open, and ${size} left us.\nYou wrote “${word}.” That water is in the air you are breathing now.`
+    : `You sent ${light} light at ${t}, and for a while nothing changed.\nAfter ${L.after} minutes our leaves began to let out ${size}.\nYou wrote “${word}.” This is what came back.`;
+}
+function fogStrip(L){
+  // the hour after your light, read left to right: clear glass, then the plants' breath fogging it
+  const w = 600, h = 32, c = mk(w*DPR, h*DPR), g = c.getContext('2d'); g.scale(DPR, DPR); c.className = 'strip'; c.style.width = '100%'; c.style.height = h + 'px';
+  const seg = breath.filter(b => b.t >= L.sent - 10*MIN && b.t <= L.sent + 80*MIN);
+  g.fillStyle = css('--paper'); g.fillRect(0,0,w,h);
+  const tint = css(L.seal === 'dawn' ? '--dawn' : '--dusk');
+  seg.forEach((b,i) => { const x = i/(seg.length-1)*w, a = level(b.v); g.fillStyle = tint; g.globalAlpha = 0.15 + a*0.85; g.fillRect(x, 0, w/seg.length + 1, h); });
+  g.globalAlpha = 1; g.filter = 'blur(6px)'; g.drawImage(c, 0, 0, w, h); g.filter = 'none';
+  return c;
+}
+const view = document.getElementById('letterView');
+function showLetter(id){
+  const L = letters.find(l => l.id === id), c = claims();
+  view.innerHTML = `<div class="pagehead"><a class="cap" href="#">Back</a><span class="cap">Your letter</span></div>`;
+  if (!L || !c[id]){ view.insertAdjacentHTML('beforeend', `<p class="reply">This letter is private.</p><p class="note" style="margin-top:14px">Only the person who sent it can read the reply. Open it on the phone you used at the desk, or from the link in your email.</p>`); return; }
+  const two = document.createElement('div'); two.className = 'two';
+  const left = document.createElement('div'); left.appendChild(letterCanvas({ ...L, status: L.status === 'transit' ? 'transit' : 'plain' }, 600, 400, 1.6));
+  left.insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:12px;justify-content:space-between"><span class="meta">sent ${hhmm(L.sent)}</span><span class="meta">sealed with ${L.seal}</span></div>`);
+  const right = document.createElement('div');
+  if (L.status === 'transit'){ right.innerHTML = `<span class="cap">On its way</span><p class="reply" style="margin-top:14px">The plants answer within the hour.</p><p class="note" style="margin-top:14px">${c[id].email ? 'We will email you when they do.' : 'Come back to this page on this phone to read it.'}</p>`; }
+  else {
+    right.innerHTML = `<span class="cap">${L.status === 'none' ? 'The air stayed still' : `Answered ${L.after} min later`}</span>`;
+    const p = document.createElement('p'); p.className = 'reply'; p.style.marginTop = '14px'; p.textContent = replyFor(L); right.appendChild(p);
+    right.insertAdjacentHTML('beforeend', `<p class="sign">— the plants</p>`);
+    const bar = document.createElement('div'); bar.className = 'fogbar'; bar.innerHTML = `<span class="meta" style="left:0">your light</span><span class="meta" style="right:0">+80 min</span>`;
+    bar.appendChild(fogStrip(L)); right.appendChild(bar);
+    right.insertAdjacentHTML('beforeend', `<p class="note" style="margin-top:6px">Now you can plant this letter.</p>`);
+  }
+  two.append(left, right); view.appendChild(two);
+}
+
+/* ---------- routing ---------- */
+const home = document.getElementById('home'), about = document.getElementById('aboutView');
+let heroDrawn = false;
+function route(){
+  const h = location.hash.slice(1);
+  document.body.classList.toggle('screen', h === 'screen');
+  const isLetter = h.startsWith('letter-');
+  home.hidden = isLetter || h === 'about'; view.hidden = !isLetter; about.hidden = h !== 'about';
+  if (isLetter) showLetter(h.slice(7));
+  if (!home.hidden){ if (!heroDrawn){ drawHero(); heroDrawn = true; } renderGrid(); if (h !== 'letters') window.scrollTo(0,0); }
+  else window.scrollTo(0,0);
+}
+addEventListener('hashchange', route);
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!home.hidden) drawHero(); }, 200); });
+const faces = HANDS.map(([f,s]) => document.fonts.load(`${s}px "${f}"`));
+Promise.race([Promise.all(faces), new Promise(r => setTimeout(r, 2500))]).then(() => { route(); startFloat(); floatStart = performance.now(); requestAnimationFrame(breathe); requestAnimationFrame(drift); });
+addEventListener('resize', () => { clearTimeout(window.__ft); window.__ft = setTimeout(startFloat, 250); });
+})();
+</script>
+
+</body></html>
