@@ -34,6 +34,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #grain{position:absolute;inset:0;pointer-events:none;opacity:1;mix-blend-mode:multiply}
 #float{position:absolute;inset:0;pointer-events:none}
 .bl,.br{opacity:.55}
+.bl{transition:opacity 5s ease}.bl.quiet{opacity:0}.bl.quiet:hover{opacity:.55;transition-duration:.6s}
 .floater{position:absolute;left:0;top:0;pointer-events:auto;opacity:0;will-change:transform,opacity;cursor:pointer}
 .floater canvas{display:block;width:var(--fw,300px);height:auto}
 .floater:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
@@ -387,7 +388,9 @@ function route(){
 addEventListener('hashchange', route);
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!home.hidden) drawHero(); }, 200); });
 const faces = HANDS.map(([f,s]) => document.fonts.load(`${s}px "${f}"`));
-Promise.race([Promise.all(faces), new Promise(r => setTimeout(r, 2500))]).then(() => { route(); startFloat(); floatStart = performance.now(); requestAnimationFrame(breathe); requestAnimationFrame(drift); });
+Promise.race([Promise.all(faces), new Promise(r => setTimeout(r, 2500))]).then(() => { route(); startFloat(); floatStart = performance.now();
+  // once the first letters have surfaced, the introduction steps back and lets them speak
+  setTimeout(() => document.querySelector('.hero .bl')?.classList.add('quiet'), 5200); requestAnimationFrame(breathe); requestAnimationFrame(drift); });
 addEventListener('resize', () => { clearTimeout(window.__ft); window.__ft = setTimeout(startFloat, 250); });
 })();
 </script>
