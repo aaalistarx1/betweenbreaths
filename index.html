@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Between Breaths</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Letters between people and plants. The plants answer in water, within the hour.">
+<meta name="description" content="Letters between people and plants. The plants answer in water, within fifteen minutes, or say nothing changed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -114,7 +114,7 @@ body.screen .hero{height:72vh}
     <nav class="corner tr"><a class="cap" href="#about">About</a></nav>
     <div class="corner bl">
       <span class="cap">A letter, answered in water</span>
-      <p class="lead">Write to the plants. They breathe out their reply within the hour.</p>
+      <p class="lead">Write to the plants. They breathe out their reply within fifteen minutes.</p>
     </div>
     <aside class="arrival" id="arrival" aria-live="polite"></aside>
     <div class="corner br">
@@ -175,7 +175,8 @@ function fromApi(x){
   const h = hash(x.id), d = x.delta == null ? 0 : x.delta;
   return { id: String(x.id), sent: Date.parse(x.sent), seal: x.seal, text: (x.text || '').trim() || '…', img: x.img, reply: x.reply,
     overlap: x.overlap, hand: HANDS[h % HANDS.length], seed: h % 100000, tilt: ((h % 1000)/1000 - .5)*0.06,
-    status: x.status === 'still' ? 'none' : x.status, after: x.seal === 'dawn' ? 15 : 25,
+    status: x.status === 'still' ? 'none' : x.status,
+    after: x.replied ? Math.max(1, Math.round((Date.parse(x.replied) - Date.parse(x.sent))/MIN)) : (x.seal === 'dawn' ? 10 : 15),
     strength: Math.max(0.15, Math.min(0.7, 0.15 + d*0.45)) };
 }
 let live = false;
@@ -442,12 +443,12 @@ function showLetter(id){
   if (L.status === 'transit'){
     const span = L.after*MIN, el = Date.now() - L.sent;
     right.innerHTML = `<span class="cap">The plants are breathing</span>
-      <p class="reply" style="margin-top:14px">${L.seal === 'dawn' ? 'Dawn light is quick. They answer in about 15 minutes.' : 'Dusk light is slow. They answer in about 25 minutes.'}</p>
+      <p class="reply" style="margin-top:14px">${L.seal === 'dawn' ? 'Dawn light is quick. They answer within 10 minutes, if they answer.' : 'Dusk light is slow. They answer within 15 minutes, if they answer.'}</p>
       <div class="wait" aria-hidden="true"><i style="width:${Math.min(100, el/span*100).toFixed(1)}%;background:var(${L.seal === 'dawn' ? '--dawn' : '--dusk'})"></i></div>
-      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="meta">your light ${hhmm(L.sent)}</span><span class="meta">about ${hhmm(L.sent + span)}</span></div>
+      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="meta">your light ${hhmm(L.sent)}</span><span class="meta">by ${hhmm(L.sent + span)}</span></div>
       <p class="note" style="margin-top:14px">${mine && c[id].email ? 'We will email you their reply.' : 'This page fills in when they answer.'}</p>`; }
   else {
-    right.innerHTML = `<span class="cap">${L.status === 'none' ? 'The air stayed still' : `Answered ${L.after} min later`}</span>`;
+    right.innerHTML = `<span class="cap">${L.status === 'none' ? `The air stayed still · ${L.after} min` : `Answered ${L.after} min later`}</span>`;
     const p = document.createElement('p'); p.className = 'reply'; p.style.marginTop = '14px';
     p.textContent = L.reply ? L.reply.replace(/\s*[—-]\s*the plants\s*$/i, '').trim() : replyFor(L); right.appendChild(p);
     right.insertAdjacentHTML('beforeend', `<p class="sign">— the plants</p>`);
@@ -481,7 +482,7 @@ function showArrival(){
     arrival.innerHTML = `<div class="row" style="justify-content:space-between"><span class="cap">Just sealed</span><span class="meta">${hhmm(L.sent)} · ${L.seal}</span></div>`;
     arrival.appendChild(letterCanvas({ ...L, status: 'plain' }, 340, 200, 1));
     const q = document.createElement('div'); q.className = 'qr'; const box = document.createElement('div'); box.className = 'code'; q.appendChild(box);
-    q.insertAdjacentHTML('beforeend', `<div><p class="lead">Scan to keep your letter.</p><p class="note" style="margin-top:8px">The plants answer in about ${L.after} minutes.</p></div>`);
+    q.insertAdjacentHTML('beforeend', `<div><p class="lead">Scan to keep your letter.</p><p class="note" style="margin-top:8px">The plants have ${L.after} minutes to answer.</p></div>`);
     arrival.appendChild(q);
     const url = location.origin + location.pathname + '#letter-' + L.id;
     if (window.QRCode) new QRCode(box, { text: url, width: 264, height: 264, colorDark: '#2b2d29', colorLight: '#fbfbf8', correctLevel: QRCode.CorrectLevel.M });
