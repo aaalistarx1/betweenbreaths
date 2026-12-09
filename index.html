@@ -99,7 +99,7 @@ body:not(.screen) .arrival{display:none}
 .steps{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .steps li{display:grid;gap:6px;align-content:start;border-top:1px solid rgba(43,45,41,.3);padding-top:8px;color:var(--mute)}
 .steps li b{font-family:var(--mono);font-weight:400;font-size:11px}
-.steps li span{font-family:var(--serif);font-weight:300;font-size:clamp(16px,1.25vw,19px);line-height:1.2}
+.steps li span{font-family:var(--serif);font-weight:300;font-size:clamp(13px,0.95vw,15px);line-height:1.25}
 .steps li.done span{text-decoration:line-through;text-decoration-thickness:1px}
 .steps li.now{border-top:2px solid var(--ink);padding-top:7px;color:var(--ink)}
 .cam .note{font-family:var(--mono);font-size:11px;color:var(--mute);min-height:1.4em;margin:0}
@@ -111,7 +111,8 @@ body.screen .hero .bl{display:none}
 .claimHere{margin-top:36px;max-width:420px}
 footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:40px 28px;border-top:1px solid var(--hair);margin-top:48px}
 body.screen .day .claim, body.screen footer{display:none}
-body.screen .hero{height:72vh}
+body.screen .hero{height:calc(100vh - 52px);min-height:0;max-height:none}   /* the room screen: the plants fill it; only the letters' heading peeks below */
+body.screen .day{padding-block:16px 40px}
 @media (prefers-reduced-motion:reduce){.breathing i{animation:none}#fog{transition:none}}
 </style>
 
