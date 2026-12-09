@@ -491,10 +491,19 @@ function showLetter(id){
 }
 
 /* ---------- the room screen: the letter that was just sealed ---------- */
-const arrival = document.getElementById('arrival'); let shownArrival = null;
+const arrival = document.getElementById('arrival'); let shownArrival = null, dismissed = null, localLatest = null;
+const pageOpened = Date.now();
+// the card is only for a letter sealed while this screen is up: the camera computer's own record first (instant),
+// else the newest letter from the site. A new letter resting on the table sends the last card away.
+function arrivalLetter(){
+  if (localLatest) return letters.find(l => l.id === localLatest.id) ||
+    fromApi({ id: localLatest.id, sent: localLatest.sealed_at, seal: localLatest.seal, text: localLatest.text, status: 'transit', delta: null });
+  const L = letters[letters.length - 1];
+  return live && L && L.sent > pageOpened - MIN ? L : null;
+}
 function showArrival(){
   if (!document.body.classList.contains('screen')) return;
-  const L = letters[letters.length - 1], fresh = L && live && Date.now() - L.sent < 8*MIN;
+  const L = arrivalLetter(), fresh = L && L.id !== dismissed && Date.now() - L.sent < 8*MIN;
   if (!fresh){ arrival.classList.remove('on'); shownArrival = null; return; }
   if (shownArrival === L.id) return; shownArrival = L.id;
   arrival.classList.remove('on');
@@ -510,11 +519,11 @@ function showArrival(){
     arrival.classList.add('on');
   }, shownArrival ? 900 : 0);
 }
-setInterval(showArrival, 20000);
+setInterval(showArrival, 5000);
 
 // live view from the camera computer (read_letter.py serves it on this machine only)
 const LIVE = 'http://127.0.0.1:8766', camBox = document.getElementById('cam'), camMsg = document.getElementById('camMsg'); let camImg = document.getElementById('camImg');
-let camBusy = false;
+let camBusy = false, liveStep = 1;
 function camTick(){
   if (!document.body.classList.contains('screen') || camBusy) return;
   camBusy = true;
@@ -523,6 +532,10 @@ function camTick(){
   im.onerror = () => { camBox.classList.remove('on'); camBusy = false; };
   im.src = LIVE + '/frame.jpg?t=' + Date.now();
   fetch(LIVE + '/state.json', { cache: 'no-store' }).then(r => r.json()).then(j => {
+    const x = j.latest;
+    if (x && x.id !== localLatest?.id && Date.parse(x.sealed_at) > pageOpened - MIN){ localLatest = x; dismissed = null; showArrival(); }
+    if (j.step === 2 && liveStep !== 2 && shownArrival){ dismissed = shownArrival; showArrival(); }
+    liveStep = j.step;
     document.querySelectorAll('#steps li').forEach((li, i) => { const n = i + 1;
       li.className = n < j.step ? 'done' : n === j.step ? 'now' : '';
       li.querySelector('b').textContent = n === j.step ? n + ' · now' : String(n); });
