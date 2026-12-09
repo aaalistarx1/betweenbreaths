@@ -90,6 +90,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hero .arrival .qr .code img,.hero .arrival .qr .code canvas{width:132px!important;height:132px!important}
 .arrival .lead{font-size:19px}
 body:not(.screen) .arrival{display:none}
+/* the room screen: what the camera on the table sees, and what to do next */
+.cam{position:absolute;left:max(28px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);width:min(380px,26vw);display:grid;gap:10px;opacity:0;transition:opacity 1s ease}
+.cam.on{opacity:1}
+.cam .view{position:relative;background:var(--paper);aspect-ratio:16/9;overflow:hidden}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam .view::after{content:"";position:absolute;inset:12%;border:1px dashed rgba(251,251,248,.85);pointer-events:none}
+.cam .lead{font-size:clamp(17px,1.4vw,21px)}
+body:not(.screen) .cam{display:none}
+body.screen .hero .bl{display:none}
 /* waiting for the reply */
 .wait{height:6px;margin-top:22px;background:var(--paper);position:relative;overflow:hidden}
 .wait i{position:absolute;inset:0 auto 0 0;transition:width 1s linear}
@@ -117,6 +126,7 @@ body.screen .hero{height:72vh}
       <p class="lead">Write to the plants. They breathe out their reply within fifteen minutes.</p>
     </div>
     <aside class="arrival" id="arrival" aria-live="polite"></aside>
+    <aside class="cam" id="cam" aria-live="polite"><span class="cap">The camera on the table</span><div class="view"><img id="camImg" alt="Live view of the letter table"></div><p class="lead" id="camMsg"></p></aside>
     <div class="corner br">
       <span class="cap breathing"><i aria-hidden="true"></i><span id="clock">The plants are breathing</span></span>
     </div>
@@ -361,7 +371,8 @@ function drift(t){
     if (!still){ f.y -= f.speed*dt; if (f.y < 0) f.y += 1; }
     const yy = top + f.y*(bot - top), edge = Math.min(1, f.y/0.12, (1 - f.y)/0.18);
     const appear = Math.max(0, Math.min(1, (t - floatStart - f.delay)/1600));
-    const x = f.col*W - f.w/2 + (still ? 0 : Math.sin(t/4200 + f.ph)*f.sway), y = yy*H - f.w*0.21;
+    const cx = document.body.classList.contains('screen') ? 0.3 + f.col*0.4 : f.col;   // on the room screen, keep clear of the camera view and the card
+    const x = cx*W - f.w/2 + (still ? 0 : Math.sin(t/4200 + f.ph)*f.sway), y = yy*H - f.w*0.21;
     f.el.style.transform = `translate(${Math.max(8, Math.min(W - f.w - 8, x)).toFixed(1)}px, ${y.toFixed(1)}px)`;
     f.el.style.opacity = (appear*Math.max(0, edge)).toFixed(3);
   });
@@ -491,6 +502,20 @@ function showArrival(){
   }, shownArrival ? 900 : 0);
 }
 setInterval(showArrival, 20000);
+
+// live view from the camera computer (read_letter.py serves it on this machine only)
+const LIVE = 'http://127.0.0.1:8766', camBox = document.getElementById('cam'), camMsg = document.getElementById('camMsg'); let camImg = document.getElementById('camImg');
+let camBusy = false;
+function camTick(){
+  if (!document.body.classList.contains('screen') || camBusy) return;
+  camBusy = true;
+  const im = new Image();
+  im.onload = () => { im.alt = camImg.alt; camImg.replaceWith(im); camImg = im; camBox.classList.add('on'); camBusy = false; };
+  im.onerror = () => { camBox.classList.remove('on'); camBusy = false; };
+  im.src = LIVE + '/frame.jpg?t=' + Date.now();
+  fetch(LIVE + '/state.json', { cache: 'no-store' }).then(r => r.json()).then(j => { if (camMsg.textContent !== j.msg) camMsg.textContent = j.msg; }).catch(() => {});
+}
+setInterval(camTick, 400);
 
 /* ---------- routing ---------- */
 const home = document.getElementById('home'), about = document.getElementById('aboutView');
