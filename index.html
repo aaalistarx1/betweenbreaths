@@ -147,11 +147,10 @@ body.screen .day{padding-block:16px 40px}
     <form class="claim" id="claim" hidden>
       <span class="cap">Is this yours?</span>
       <p class="note" id="claimPick"></p>
-      <label class="note" for="email">Email for the reply (optional)</label>
       <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label class="note" for="email">The plants' reply comes to this email (optional).</label>
       <div class="row"><button class="mine" type="submit">Keep this letter</button><button class="cap" type="button" id="cancel" style="color:var(--mute)">Not mine</button></div>
       <p class="note" id="claimMsg" aria-live="polite"></p>
-      <p class="note">We send the plants' reply here once, and delete the address after the show.</p>
     </form>
   </section>
 </div>
@@ -466,7 +465,7 @@ function showLetter(id){
       <p class="reply" style="margin-top:14px">${L.seal === 'dawn' ? 'Dawn light is quick. They answer within 10 minutes, if they answer.' : 'Dusk light is slow. They answer within 15 minutes, if they answer.'}</p>
       <div class="wait" aria-hidden="true"><i style="width:${Math.min(100, el/span*100).toFixed(1)}%;background:var(${L.seal === 'dawn' ? '--dawn' : '--dusk'})"></i></div>
       <div class="row" style="justify-content:space-between;margin-top:6px"><span class="meta">your light ${hhmm(L.sent)}</span><span class="meta">by ${hhmm(L.sent + span)}</span></div>
-      <p class="note" style="margin-top:14px">${mine && c[id].email ? 'We will email you their reply.' : 'This page fills in when they answer.'}</p>`; }
+      ${mine && c[id].email ? '<p class="note" style="margin-top:14px">We will email you their reply.</p>' : ''}`; }
   else {
     right.innerHTML = `<span class="cap">${L.status === 'none' ? `The air stayed still · ${L.after} min` : `Answered ${L.after} min later`}</span>`;
     const p = document.createElement('p'); p.className = 'reply'; p.style.marginTop = '14px';
@@ -479,12 +478,11 @@ function showLetter(id){
   if (!mine){
     const f = document.createElement('form'); f.className = 'claim claimHere';
     f.innerHTML = `<span class="cap">Is this yours?</span>
-      <label class="note" for="email2">Leave an email and the plants' reply comes to you${L.status === 'transit' ? ' when it is ready' : ' now'}.</label>
-      <input id="email2" type="email" autocomplete="email" placeholder="you@example.com">
+      <input id="email2" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email2note">
+      <label class="note" id="email2note" for="email2">The plants' reply comes to this email${L.status === 'transit' ? ' when it is ready' : ' now'}.</label>
       <div class="row"><button class="mine" type="submit">Keep this letter</button></div>
-      <p class="note" aria-live="polite"></p>
-      <p class="note">We send the reply here once, and delete the address after the show.</p>`;
-    f.addEventListener('submit', async e => { e.preventDefault(); if (await sendClaim(L.id, f.querySelector('input').value.trim(), f.querySelectorAll('.note')[1], f.querySelector('button'))) showLetter(L.id); });
+      <p class="note" id="email2msg" aria-live="polite"></p>`;
+    f.addEventListener('submit', async e => { e.preventDefault(); if (await sendClaim(L.id, f.querySelector('input').value.trim(), f.querySelector('#email2msg'), f.querySelector('button'))) showLetter(L.id); });
     right.appendChild(f);
   }
   two.append(left, right); view.appendChild(two);
