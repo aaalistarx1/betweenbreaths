@@ -4,6 +4,7 @@
 <meta name="description" content="Letters between people and plants. The plants answer in water, within the hour.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;1,6..72,300&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@300;400&family=Nothing+You+Could+Do&family=Reenie+Beanie&family=La+Belle+Aurore&family=Cedarville+Cursive&family=Zeyada&family=Covered+By+Your+Grace&family=Homemade+Apple&display=swap">
 <style>
 /* Layout: a full-bleed photogram of the plants that fogs as they breathe out, tiny labels in the four corners; below it, the day's letters on a hairline grid; a private two-column page for each reply. One fixed sage-paper theme by choice. */
@@ -71,6 +72,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pagehead{display:flex;justify-content:space-between;gap:16px;margin-bottom:56px}
 .two{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:start}
 @media (max-width:760px){.two{grid-template-columns:1fr;gap:28px}}
+.two .scan{width:100%;height:auto;display:block;background:var(--paper)}
 .two canvas{width:100%;height:auto;aspect-ratio:3/2;display:block;background:var(--paper)}
 .reply{font-family:var(--serif);font-weight:300;font-size:clamp(20px,2vw,24px);line-height:1.5;margin:0;white-space:pre-line;max-width:30ch}
 .sign{font-family:var(--serif);font-style:italic;font-weight:300;font-size:18px;color:var(--mute);margin:14px 0 0}
@@ -79,6 +81,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .fogbar .meta{position:absolute;top:-1px;transform:translateY(-100%)}
 .about p{font-family:var(--serif);font-weight:300;font-size:19px;line-height:1.5;max-width:36ch;margin:0 0 18px}
 
+/* the big screen in the room: the letter that was just sealed, with its own code to keep it */
+.arrival{position:absolute;right:max(28px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);width:min(380px,34vw);background:var(--white);padding:22px 22px 20px;display:grid;gap:14px;box-shadow:0 1px 0 var(--hair);opacity:0;transition:opacity 1.6s ease}
+.arrival.on{opacity:1}
+.hero .arrival canvas{position:static;inset:auto;width:100%;height:auto;display:block;transform:none}
+.arrival .qr{display:flex;gap:16px;align-items:center}
+.arrival .qr .code{flex:none;width:132px;height:132px}
+.hero .arrival .qr .code img,.hero .arrival .qr .code canvas{width:132px!important;height:132px!important}
+.arrival .lead{font-size:19px}
+body:not(.screen) .arrival{display:none}
+/* waiting for the reply */
+.wait{height:6px;margin-top:22px;background:var(--paper);position:relative;overflow:hidden}
+.wait i{position:absolute;inset:0 auto 0 0;transition:width 1s linear}
+.claimHere{margin-top:36px;max-width:420px}
 footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:40px 28px;border-top:1px solid var(--hair);margin-top:48px}
 body.screen .day .claim, body.screen footer{display:none}
 body.screen .hero{height:72vh}
@@ -101,6 +116,7 @@ body.screen .hero{height:72vh}
       <span class="cap">A letter, answered in water</span>
       <p class="lead">Write to the plants. They breathe out their reply within the hour.</p>
     </div>
+    <aside class="arrival" id="arrival" aria-live="polite"></aside>
     <div class="corner br">
       <span class="cap breathing"><i aria-hidden="true"></i><span id="clock">The plants are breathing</span></span>
     </div>
@@ -115,6 +131,7 @@ body.screen .hero{height:72vh}
       <label class="note" for="email">Email for the reply (optional)</label>
       <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
       <div class="row"><button class="mine" type="submit">Keep this letter</button><button class="cap" type="button" id="cancel" style="color:var(--mute)">Not mine</button></div>
+      <p class="note" id="claimMsg" aria-live="polite"></p>
       <p class="note">We send the plants' reply here once, and delete the address after the show.</p>
     </form>
   </section>
@@ -126,7 +143,7 @@ body.screen .hero{height:72vh}
   <p>Every houseplant is breathing. Through tiny pores in its leaves it releases water into the room, on a schedule of its own.</p>
   <p>You write a few words on a seed-paper letter and seal it with dawn or dusk. A camera reads it, and the seal turns on a cool or warm light over living plants under a glass cloche.</p>
   <p>The plants answer in water. Sensors measure the extra vapor they breathe out, and a language model puts it into a short letter. The plants decide whether, when and how strongly to answer. The model only finds the words. If the air does not change, the letter says so.</p>
-  <p>Everyone can see the handwriting. Only the sender can read the reply.</p>
+  <p>Every letter and every reply is on this page. If you keep yours and leave an email, the plants' reply comes to you too.</p>
 </section>
 
 
@@ -140,10 +157,11 @@ const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(
 const mk = (w,h) => { const c = document.createElement('canvas'); c.width = Math.max(1,Math.ceil(w)); c.height = Math.max(1,Math.ceil(h)); return c; };
 const DPR = Math.min(2, devicePixelRatio || 1);
 
-/* ---------- sample letters (stand-in for the public table) ---------- */
+/* ---------- letters: real ones from the backend; sample letters only if it can't be reached ---------- */
+const API = '';   // Apps Script web app URL (…/exec)
 const HANDS = [['Nothing You Could Do',30],['Reenie Beanie',42],['La Belle Aurore',30],['Cedarville Cursive',30],['Zeyada',40],['Covered By Your Grace',36],['Homemade Apple',24]];
 const TEXTS = ['hello, are you awake?','thank you for the air','I miss home','it rained all morning','do you hear me?','slow down. me too.','my mother kept ferns','good morning, green','sorry I forgot\nto water you','what is it like\nto wait?','breathe','see you tomorrow','is it warm in there?','I wrote this slowly','for you, little leaves','the light is coming'];
-const now = Date.now(), R = rng(20261201), letters = [];
+let now = Date.now(); const R = rng(20261201); let letters = [];
 [372,349,327,306,284,262,240,219,198,176,153,131,109,87,63,41,19,6].forEach((m,i) => {
   const sent = now - (m + R()*6)*MIN, seal = R() < 0.55 ? 'dawn' : 'dusk', age = (now - sent)/MIN;
   const L = { id:'L'+(100+i), sent, seal, text:TEXTS[i % TEXTS.length], hand:HANDS[i % HANDS.length], seed:1000+i*977, tilt:(R()-.5)*0.06 };
@@ -151,14 +169,34 @@ const now = Date.now(), R = rng(20261201), letters = [];
   else { L.status = 'answered'; L.after = Math.round((seal === 'dawn' ? 16 : 26) + R()*16); L.strength = (seal === 'dawn' ? 0.32 : 0.18) + R()*0.38; }
   letters.push(L);
 });
-const breath = [];
+const SAMPLE = letters;
+const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+function fromApi(x){
+  const h = hash(x.id), d = x.delta == null ? 0 : x.delta;
+  return { id: String(x.id), sent: Date.parse(x.sent), seal: x.seal, text: (x.text || '').trim() || '…', img: x.img, reply: x.reply,
+    overlap: x.overlap, hand: HANDS[h % HANDS.length], seed: h % 100000, tilt: ((h % 1000)/1000 - .5)*0.06,
+    status: x.status === 'still' ? 'none' : x.status, after: x.seal === 'dawn' ? 15 : 25,
+    strength: Math.max(0.15, Math.min(0.7, 0.15 + d*0.45)) };
+}
+let live = false;
+async function load(){
+  if (!API) return false;
+  try { const r = await fetch(API, { cache: 'no-store' }); const j = await r.json();
+    letters = j.letters.map(fromApi).filter(L => L.sent).sort((a, b) => a.sent - b.sent); now = Date.now(); live = true; return true; }
+  catch(e){ return false; }
+}
+let breath = [], vLo = 0, vHi = 1;
+function breathe0(){
+breath = [];
+if (!letters.length) { breath.push({ t: now, v: 1 }); vLo = 0.9; vHi = 1.6; return; }
 for (let t = letters[0].sent - 20*MIN; t <= now; t += MIN){
   let v = 1.08 + 0.03*Math.sin(t/MIN/23) + (R()-.5)*0.02;
   letters.forEach(L => { if (L.status !== 'answered') return; const k = (t - (L.sent + (L.after - 7)*MIN))/MIN;
     if (k > 0) v += L.strength * Math.min(1, k/7) * (k > 52 ? Math.max(0, 1 - (k-52)/22) : 1); });
   breath.push({ t, v });
 }
-const vLo = Math.min(...breath.map(b=>b.v)), vHi = Math.max(...breath.map(b=>b.v));
+vLo = Math.min(...breath.map(b=>b.v)); vHi = Math.max(...breath.map(b=>b.v));
+}
 const level = v => Math.max(0, Math.min(1, (v - vLo)/(vHi - vLo + 1e-6)));
 
 /* ---------- hero: a photogram of the plants ---------- */
@@ -238,7 +276,8 @@ function drawHero(){
   for (let i=0;i<d.length;i+=4){ const v = 60 + r()*60; d[i]=d[i+1]=d[i+2]=v; d[i+3]=Math.floor(r()*30); } gg.putImageData(id,0,0);
 }
 // the fog follows the measured breath: more water out, more mist on the glass
-const latest = breath[breath.length-1], baseFog = 0.12 + level(latest.v)*0.42;
+let latest = { v: 1 }, baseFog = 0.2;
+function settle(){ breathe0(); latest = breath[breath.length-1]; baseFog = 0.12 + level(latest.v)*0.42; }
 function breathe(t){
   const wave = Math.sin(t/6000*Math.PI*2)*0.06;
   fog.style.opacity = String(Math.min(1, baseFog + wave));
@@ -250,7 +289,7 @@ function breathe(t){
   shade.style.transform = near.style.transform;                 // the shadow moves with the plants
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(breathe);
 }
-document.getElementById('clock').textContent = `The plants are breathing · ${hhmm(now)}`;
+const tick = () => document.getElementById('clock').textContent = `The plants are breathing · ${hhmm(Date.now())}`;
 
 
 /* ---------- letters ---------- */
@@ -267,6 +306,9 @@ function letterCanvas(L, w, h, scale){
   g.fillStyle = css('--paper'); g.fillRect(0,0,w,h);
   const r = rng(L.seed); g.strokeStyle = 'rgba(120,120,110,.06)'; g.lineWidth = .6;
   for (let i=0;i<w*h/900;i++){ const x=r()*w, y=r()*h, l=6+r()*20, a=r()*Math.PI; g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*l, y+Math.sin(a)*l); g.stroke(); }
+  g.font = `${L.hand[1]*scale}px "${L.hand[0]}", cursive`;
+  { const ls = L.text.split('\n'), w0 = Math.max(...ls.map(t => g.measureText(t).width)), h0 = ls.length*L.hand[1]*scale*1.15;
+    scale *= Math.min(1, (w - 28)/Math.max(1, w0), (h - 24)/Math.max(1, h0)); }   // long letters shrink to fit the card
   g.font = `${L.hand[1]*scale}px "${L.hand[0]}", cursive`;
   const lines = L.text.split('\n'), tw = Math.max(...lines.map(t => g.measureText(t).width)), fs = L.hand[1]*scale;
   const x = Math.max(12, (w - tw)/2), y = h/2 - (lines.length-1)*fs*0.55 + fs*0.3;
@@ -327,7 +369,7 @@ function drift(t){
 
 const claims = () => store.get('bb-claims') || {};
 function statusLine(L){
-  if (L.status === 'transit') return ['On its way', `${Math.round((now - L.sent)/MIN)} min`];
+  if (L.status === 'transit') return ['On its way', `${Math.max(0, Math.round((Date.now() - L.sent)/MIN))} min`];
   if (L.status === 'none') return ['The air stayed still', ''];
   return ['Answered', `${L.after} min later`];
 }
@@ -344,17 +386,27 @@ function renderGrid(){
     st.innerHTML = `<span class="cap" style="color:${L.status === 'transit' ? 'var(--mute)' : 'var(--ink)'}">${s1}</span><span class="meta">${s2}</span>`;
     cell.appendChild(st);
     if (c[L.id]) { const a = document.createElement('a'); a.className = 'mine'; a.href = '#letter-' + L.id; a.textContent = 'Open your letter'; a.style.justifySelf = 'start'; cell.appendChild(a); }
-    else if (idx < 4){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.justifySelf = 'start'; b.textContent = 'This is mine';
+    else if (live || idx < 4){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mine'; b.style.justifySelf = 'start'; b.textContent = 'This is mine';
       b.addEventListener('click', () => { picked = L; claim.hidden = false; claimPick.textContent = `The letter sent at ${hhmm(L.sent)}, sealed with ${L.seal}.`; claim.scrollIntoView({ behavior:'smooth', block:'center' }); });
       cell.appendChild(b); }
     cell.setAttribute('aria-label', `Letter sent at ${hhmm(L.sent)}: ${L.text.replace('\n',' ')}. ${s1} ${s2}`);
     grid.appendChild(cell);
   });
-  document.getElementById('count').textContent = `${letters.length} letters · ${letters.filter(l => l.status === 'answered').length} answered`;
+  document.getElementById('count').textContent = `${letters.length} letters · ${letters.filter(l => l.status !== 'transit').length} answered`;
 }
-claim.addEventListener('submit', e => { e.preventDefault(); if (!picked) return;
-  const c = claims(); c[picked.id] = { email: document.getElementById('email').value || null, at: Date.now() }; store.set('bb-claims', c);
-  claim.hidden = true; location.hash = 'letter-' + picked.id; picked = null; });
+const claimMsg = document.getElementById('claimMsg');
+async function sendClaim(id, email, msg, btn){
+  if (API && email){
+    btn.disabled = true; msg.textContent = 'Sending…';
+    try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'claim', id, email }) });
+      const j = await r.json(); btn.disabled = false; if (!j.ok){ msg.textContent = j.error || 'That did not go through. Try again.'; return false; } }
+    catch(err){ btn.disabled = false; msg.textContent = 'That did not go through. Try again.'; return false; }
+  }
+  const c = claims(); c[id] = { email: email || null, at: Date.now() }; store.set('bb-claims', c); msg.textContent = ''; return true;
+}
+claim.addEventListener('submit', async e => { e.preventDefault(); if (!picked) return; const id = picked.id;
+  if (!(await sendClaim(id, document.getElementById('email').value.trim(), claimMsg, claim.querySelector('button[type=submit]')))) return;
+  claim.hidden = true; picked = null; location.hash = 'letter-' + id; });
 document.getElementById('cancel').addEventListener('click', () => { picked = null; claim.hidden = true; });
 
 /* ---------- private letter ---------- */
@@ -378,24 +430,66 @@ function fogStrip(L){
 }
 const view = document.getElementById('letterView');
 function showLetter(id){
-  const L = letters.find(l => l.id === id), c = claims();
-  view.innerHTML = `<div class="pagehead"><a class="cap" href="#">Back</a><span class="cap">Your letter</span></div>`;
-  if (!L || !c[id]){ view.insertAdjacentHTML('beforeend', `<p class="reply">This letter is private.</p><p class="note" style="margin-top:14px">Only the person who sent it can read the reply. Open it on the phone you used at the desk, or from the link in your email.</p>`); return; }
+  const L = letters.find(l => l.id === id), c = claims(), mine = !!c[id];
+  view.innerHTML = `<div class="pagehead"><a class="cap" href="#letters">Back</a><span class="cap">${mine ? 'Your letter' : 'A letter'}</span></div>`;
+  if (!L){ view.insertAdjacentHTML('beforeend', `<p class="reply">${API ? 'Your letter is on its way here.' : 'This letter is not here.'}</p><p class="note" style="margin-top:14px">${API ? 'It takes a few seconds after the seal. This page fills in by itself.' : ''}</p>`); return; }
   const two = document.createElement('div'); two.className = 'two';
-  const left = document.createElement('div'); left.appendChild(letterCanvas({ ...L, status: L.status === 'transit' ? 'transit' : 'plain' }, 600, 400, 1.6));
+  const left = document.createElement('div');
+  if (L.img){ const im = new Image(); im.src = L.img; im.alt = `Handwritten letter: ${L.text.replace(/\n/g,' ')}`; im.className = 'scan'; left.appendChild(im); }
+  else left.appendChild(letterCanvas({ ...L, status: L.status === 'transit' ? 'transit' : 'plain' }, 600, 400, 1.6));
   left.insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:12px;justify-content:space-between"><span class="meta">sent ${hhmm(L.sent)}</span><span class="meta">sealed with ${L.seal}</span></div>`);
   const right = document.createElement('div');
-  if (L.status === 'transit'){ right.innerHTML = `<span class="cap">On its way</span><p class="reply" style="margin-top:14px">The plants answer within the hour.</p><p class="note" style="margin-top:14px">${c[id].email ? 'We will email you when they do.' : 'Come back to this page on this phone to read it.'}</p>`; }
+  if (L.status === 'transit'){
+    const span = L.after*MIN, el = Date.now() - L.sent;
+    right.innerHTML = `<span class="cap">The plants are breathing</span>
+      <p class="reply" style="margin-top:14px">${L.seal === 'dawn' ? 'Dawn light is quick. They answer in about 15 minutes.' : 'Dusk light is slow. They answer in about 25 minutes.'}</p>
+      <div class="wait" aria-hidden="true"><i style="width:${Math.min(100, el/span*100).toFixed(1)}%;background:var(${L.seal === 'dawn' ? '--dawn' : '--dusk'})"></i></div>
+      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="meta">your light ${hhmm(L.sent)}</span><span class="meta">about ${hhmm(L.sent + span)}</span></div>
+      <p class="note" style="margin-top:14px">${mine && c[id].email ? 'We will email you their reply.' : 'This page fills in when they answer.'}</p>`; }
   else {
     right.innerHTML = `<span class="cap">${L.status === 'none' ? 'The air stayed still' : `Answered ${L.after} min later`}</span>`;
-    const p = document.createElement('p'); p.className = 'reply'; p.style.marginTop = '14px'; p.textContent = replyFor(L); right.appendChild(p);
+    const p = document.createElement('p'); p.className = 'reply'; p.style.marginTop = '14px';
+    p.textContent = L.reply ? L.reply.replace(/\s*[—-]\s*the plants\s*$/i, '').trim() : replyFor(L); right.appendChild(p);
     right.insertAdjacentHTML('beforeend', `<p class="sign">— the plants</p>`);
     const bar = document.createElement('div'); bar.className = 'fogbar'; bar.innerHTML = `<span class="meta" style="left:0">your light</span><span class="meta" style="right:0">+80 min</span>`;
     bar.appendChild(fogStrip(L)); right.appendChild(bar);
-    right.insertAdjacentHTML('beforeend', `<p class="note" style="margin-top:6px">Now you can plant this letter.</p>`);
+    if (mine) right.insertAdjacentHTML('beforeend', `<p class="note" style="margin-top:6px">Now you can plant this letter.</p>`);
+  }
+  if (!mine){
+    const f = document.createElement('form'); f.className = 'claim claimHere';
+    f.innerHTML = `<span class="cap">Is this yours?</span>
+      <label class="note" for="email2">Leave an email and the plants' reply comes to you${L.status === 'transit' ? ' when it is ready' : ' now'}.</label>
+      <input id="email2" type="email" autocomplete="email" placeholder="you@example.com">
+      <div class="row"><button class="mine" type="submit">Keep this letter</button></div>
+      <p class="note" aria-live="polite"></p>
+      <p class="note">We send the reply here once, and delete the address after the show.</p>`;
+    f.addEventListener('submit', async e => { e.preventDefault(); if (await sendClaim(L.id, f.querySelector('input').value.trim(), f.querySelectorAll('.note')[1], f.querySelector('button'))) showLetter(L.id); });
+    right.appendChild(f);
   }
   two.append(left, right); view.appendChild(two);
 }
+
+/* ---------- the room screen: the letter that was just sealed ---------- */
+const arrival = document.getElementById('arrival'); let shownArrival = null;
+function showArrival(){
+  if (!document.body.classList.contains('screen')) return;
+  const L = letters[letters.length - 1], fresh = L && live && Date.now() - L.sent < 8*MIN;
+  if (!fresh){ arrival.classList.remove('on'); shownArrival = null; return; }
+  if (shownArrival === L.id) return; shownArrival = L.id;
+  arrival.classList.remove('on');
+  setTimeout(() => {
+    arrival.innerHTML = `<div class="row" style="justify-content:space-between"><span class="cap">Just sealed</span><span class="meta">${hhmm(L.sent)} · ${L.seal}</span></div>`;
+    arrival.appendChild(letterCanvas({ ...L, status: 'plain' }, 340, 200, 1));
+    const q = document.createElement('div'); q.className = 'qr'; const box = document.createElement('div'); box.className = 'code'; q.appendChild(box);
+    q.insertAdjacentHTML('beforeend', `<div><p class="lead">Scan to keep your letter.</p><p class="note" style="margin-top:8px">The plants answer in about ${L.after} minutes.</p></div>`);
+    arrival.appendChild(q);
+    const url = location.origin + location.pathname + '#letter-' + L.id;
+    if (window.QRCode) new QRCode(box, { text: url, width: 264, height: 264, colorDark: '#2b2d29', colorLight: '#fbfbf8', correctLevel: QRCode.CorrectLevel.M });
+    else box.textContent = url;
+    arrival.classList.add('on');
+  }, shownArrival ? 900 : 0);
+}
+setInterval(showArrival, 20000);
 
 /* ---------- routing ---------- */
 const home = document.getElementById('home'), about = document.getElementById('aboutView');
@@ -406,13 +500,19 @@ function route(){
   const isLetter = h.startsWith('letter-');
   home.hidden = isLetter || h === 'about'; view.hidden = !isLetter; about.hidden = h !== 'about';
   if (isLetter) showLetter(h.slice(7));
-  if (!home.hidden){ if (!heroDrawn){ drawHero(); heroDrawn = true; } renderGrid(); if (h !== 'letters') window.scrollTo(0,0); }
+  if (!home.hidden){ if (!heroDrawn){ drawHero(); heroDrawn = true; } renderGrid(); showArrival(); if (h !== 'letters') window.scrollTo(0,0); }
   else window.scrollTo(0,0);
 }
 addEventListener('hashchange', route);
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!home.hidden) drawHero(); }, 200); });
 const faces = HANDS.map(([f,s]) => document.fonts.load(`${s}px "${f}"`));
-Promise.race([Promise.all(faces), new Promise(r => setTimeout(r, 2500))]).then(() => { route(); startFloat(); floatStart = performance.now();
+const ready = Promise.race([Promise.all(faces), new Promise(r => setTimeout(r, 2500))]);
+Promise.all([ready, load()]).then(() => { if (!live) letters = SAMPLE; settle(); tick(); setInterval(tick, 30000); route(); startFloat(); floatStart = performance.now();
+  // new letters and replies appear without a reload
+  if (API) setInterval(async () => { const before = JSON.stringify(letters.map(l => [l.id, l.status])); if (!(await load())) return;
+    if (JSON.stringify(letters.map(l => [l.id, l.status])) === before) return; settle(); if (!document.activeElement?.matches('input')) route(); startFloat(); floatStart = performance.now(); }, 15000);
+  setInterval(() => { const h = location.hash.slice(1); if (h.startsWith('letter-') && !document.activeElement?.matches('input')) {
+    const L = letters.find(l => l.id === h.slice(7)); if (L && L.status === 'transit') showLetter(L.id); } }, 20000);
   // once the first letters have surfaced, the introduction steps back and lets them speak
   setTimeout(() => document.querySelector('.hero .bl')?.classList.add('quiet'), 5200); requestAnimationFrame(breathe); requestAnimationFrame(drift); });
 addEventListener('resize', () => { clearTimeout(window.__ft); window.__ft = setTimeout(startFloat, 250); });
