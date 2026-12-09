@@ -158,7 +158,7 @@ const mk = (w,h) => { const c = document.createElement('canvas'); c.width = Math
 const DPR = Math.min(2, devicePixelRatio || 1);
 
 /* ---------- letters: real ones from the backend; sample letters only if it can't be reached ---------- */
-const API = '';   // Apps Script web app URL (…/exec)
+const API = 'https://script.google.com/macros/s/AKfycbwojwQrdCISoclJ5mvVJ6qm7_eaOwe8edLKPqL2mMFEkPEek1VgwrKJMt50h6So-AbC/exec';   // Apps Script web app URL (…/exec)
 const HANDS = [['Nothing You Could Do',30],['Reenie Beanie',42],['La Belle Aurore',30],['Cedarville Cursive',30],['Zeyada',40],['Covered By Your Grace',36],['Homemade Apple',24]];
 const TEXTS = ['hello, are you awake?','thank you for the air','I miss home','it rained all morning','do you hear me?','slow down. me too.','my mother kept ferns','good morning, green','sorry I forgot\nto water you','what is it like\nto wait?','breathe','see you tomorrow','is it warm in there?','I wrote this slowly','for you, little leaves','the light is coming'];
 let now = Date.now(); const R = rng(20261201); let letters = [];
