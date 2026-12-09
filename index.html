@@ -91,12 +91,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .arrival .lead{font-size:19px}
 body:not(.screen) .arrival{display:none}
 /* the room screen: what the camera on the table sees, and what to do next */
-.cam{position:absolute;left:max(28px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);width:min(380px,26vw);display:grid;gap:10px;opacity:0;transition:opacity 1s ease}
+.cam{position:absolute;left:max(28px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);width:min(420px,28vw);display:grid;gap:10px;opacity:0;transition:opacity 1s ease}
 .cam.on{opacity:1}
 .cam .view{position:relative;background:var(--paper);aspect-ratio:16/9;overflow:hidden}
 .cam img{width:100%;height:100%;object-fit:cover;display:block}
 .cam .view::after{content:"";position:absolute;inset:12%;border:1px dashed rgba(251,251,248,.85);pointer-events:none}
-.cam .lead{font-size:clamp(17px,1.4vw,21px)}
+.steps{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.steps li{display:grid;gap:6px;align-content:start;border-top:1px solid rgba(43,45,41,.3);padding-top:8px;color:var(--mute)}
+.steps li b{font-family:var(--mono);font-weight:400;font-size:11px}
+.steps li span{font-family:var(--serif);font-weight:300;font-size:clamp(16px,1.25vw,19px);line-height:1.2}
+.steps li.done span{text-decoration:line-through;text-decoration-thickness:1px}
+.steps li.now{border-top:2px solid var(--ink);padding-top:7px;color:var(--ink)}
+.cam .note{font-family:var(--mono);font-size:11px;color:var(--mute);min-height:1.4em;margin:0}
 body:not(.screen) .cam{display:none}
 body.screen .hero .bl{display:none}
 /* waiting for the reply */
@@ -126,7 +132,9 @@ body.screen .hero{height:72vh}
       <p class="lead">Write to the plants. They breathe out their reply within fifteen minutes.</p>
     </div>
     <aside class="arrival" id="arrival" aria-live="polite"></aside>
-    <aside class="cam" id="cam" aria-live="polite"><span class="cap">The camera on the table</span><div class="view"><img id="camImg" alt="Live view of the letter table"></div><p class="lead" id="camMsg"></p></aside>
+    <aside class="cam" id="cam" aria-live="polite"><div class="view"><img id="camImg" alt="Live view of the letter table"></div>
+      <ol class="steps" id="steps"><li><b>1</b><span>rest it here</span></li><li><b>2</b><span>into the envelope, seal it</span></li><li><b>3</b><span>lay it here, seal up</span></li></ol>
+      <p class="note" id="camMsg"></p></aside>
     <div class="corner br">
       <span class="cap breathing"><i aria-hidden="true"></i><span id="clock">The plants are breathing</span></span>
     </div>
@@ -513,7 +521,11 @@ function camTick(){
   im.onload = () => { im.alt = camImg.alt; camImg.replaceWith(im); camImg = im; camBox.classList.add('on'); camBusy = false; };
   im.onerror = () => { camBox.classList.remove('on'); camBusy = false; };
   im.src = LIVE + '/frame.jpg?t=' + Date.now();
-  fetch(LIVE + '/state.json', { cache: 'no-store' }).then(r => r.json()).then(j => { if (camMsg.textContent !== j.msg) camMsg.textContent = j.msg; }).catch(() => {});
+  fetch(LIVE + '/state.json', { cache: 'no-store' }).then(r => r.json()).then(j => {
+    document.querySelectorAll('#steps li').forEach((li, i) => { const n = i + 1;
+      li.className = n < j.step ? 'done' : n === j.step ? 'now' : '';
+      li.querySelector('b').textContent = n === j.step ? n + ' · now' : String(n); });
+    if (camMsg.textContent !== (j.note || '')) camMsg.textContent = j.note || ''; }).catch(() => {});
 }
 setInterval(camTick, 400);
 
