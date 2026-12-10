@@ -526,15 +526,18 @@ setInterval(showArrival, 5000);
 
 // live view from the camera computer (read_letter.py serves it on this machine only)
 const LIVE = 'http://127.0.0.1:8766', camBox = document.getElementById('cam'), camMsg = document.getElementById('camMsg'); let camImg = document.getElementById('camImg');
-let camBusy = false, liveStep = 1;
+let camBusy = false, liveStep = 1, camLive = false, lastHere = 0;
+// the live view only comes up while something is on the table (or a card is out), and leaves a few seconds after it is cleared
+const camShow = () => camBox.classList.toggle('on', camLive && (Date.now() - lastHere < 4000 || !!shownArrival));
 function camTick(){
   if (!document.body.classList.contains('screen') || camBusy) return;
   camBusy = true;
   const im = new Image();
-  im.onload = () => { im.alt = camImg.alt; camImg.replaceWith(im); camImg = im; camBox.classList.add('on'); camBusy = false; };
-  im.onerror = () => { camBox.classList.remove('on'); camBusy = false; };
+  im.onload = () => { im.alt = camImg.alt; camImg.replaceWith(im); camImg = im; camLive = true; camShow(); camBusy = false; };
+  im.onerror = () => { camLive = false; camShow(); camBusy = false; };
   im.src = LIVE + '/frame.jpg?t=' + Date.now();
   fetch(LIVE + '/state.json', { cache: 'no-store' }).then(r => r.json()).then(j => {
+    if (j.here !== false || j.step >= 2) lastHere = Date.now();   // older camera code sends no 'here': always show
     const x = j.latest;
     if (x && x.id !== localLatest?.id && Date.parse(x.sealed_at) > pageOpened - MIN){ localLatest = x; dismissed = null; showArrival(); }
     if (j.step === 2 && liveStep !== 2 && shownArrival){ dismissed = shownArrival; showArrival(); }
