@@ -506,7 +506,7 @@ function arrivalLetter(){
 }
 function showArrival(){
   if (!document.body.classList.contains('screen')) return;
-  const L = arrivalLetter(), fresh = L && L.id !== dismissed && Date.now() - L.sent < 8*MIN;
+  const L = arrivalLetter(), fresh = L && L.id !== dismissed && Date.now() - L.sent < 3*MIN;
   if (!fresh){ sealedOn(false); shownArrival = null; return; }
   const again = shownArrival; if (shownArrival === L.id) return; shownArrival = L.id;
   sealedOn(false);
@@ -526,7 +526,7 @@ setInterval(showArrival, 5000);
 
 // live view from the camera computer (read_letter.py serves it on this machine only)
 const LIVE = 'http://127.0.0.1:8766', camBox = document.getElementById('cam'), camMsg = document.getElementById('camMsg'); let camImg = document.getElementById('camImg');
-let camBusy = false, liveStep = 1, camLive = false, lastHere = 0;
+let camBusy = false, liveStep = 1, camLive = false, lastHere = 0, emptySince = null;
 // the live view only comes up while something is on the table (or a card is out), and leaves a few seconds after it is cleared
 const camShow = () => camBox.classList.toggle('on', camLive && (Date.now() - lastHere < 4000 || !!shownArrival));
 function camTick(){
@@ -538,6 +538,9 @@ function camTick(){
   im.src = LIVE + '/frame.jpg?t=' + Date.now();
   fetch(LIVE + '/state.json', { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (j.here !== false || j.step >= 2) lastHere = Date.now();   // older camera code sends no 'here': always show
+    // the card goes once its person has left: 45 s after the table is cleared, or at once when the next person puts something down
+    if (j.here === false){ emptySince ??= Date.now(); if (shownArrival && Date.now() - emptySince > 45000){ dismissed = shownArrival; showArrival(); } }
+    else if (j.here === true){ if (shownArrival && emptySince && Date.now() - emptySince > 3000 && j.step === 1){ dismissed = shownArrival; showArrival(); } emptySince = null; }
     const x = j.latest;
     if (x && x.id !== localLatest?.id && Date.parse(x.sealed_at) > pageOpened - MIN){ localLatest = x; dismissed = null; showArrival(); }
     if (j.step === 2 && liveStep !== 2 && shownArrival){ dismissed = shownArrival; showArrival(); }
